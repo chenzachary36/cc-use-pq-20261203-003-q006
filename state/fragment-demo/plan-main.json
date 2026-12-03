@@ -1,0 +1,62 @@
+{
+  "id": "fragment-plan",
+  "base": "9492656c1208828a6fbecf99f49ef10c40da7d29aaa46dfc48fcfc5777966b68",
+  "reason": "核对配置分阶段更新",
+  "stages": [
+    {
+      "id": "edge-refresh",
+      "reason": "操作登记",
+      "operations": [
+        {
+          "kind": "replace-rules",
+          "target": "radio",
+          "value": [
+            {
+              "id": "vehicle-dispatch-renamed",
+              "source": {
+                "zone": "vehicle"
+              },
+              "destination": {
+                "zone": "operator"
+              },
+              "action": "allow",
+              "protocol": "tcp",
+              "ports": [
+                443,
+                443
+              ],
+              "track": true
+            },
+            {
+              "id": "blocked-portal",
+              "source": {
+                "zone": "public"
+              },
+              "destination": {
+                "zone": "clinic"
+              },
+              "action": "deny",
+              "protocol": "tcp",
+              "ports": [
+                443,
+                443
+              ],
+              "track": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clear-relay",
+      "reason": "操作登记",
+      "operations": [
+        {
+          "kind": "set-active",
+          "target": "relay",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

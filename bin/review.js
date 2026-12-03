@@ -21,7 +21,13 @@ const help = {
     'inspect 记录库 [快照指纹]',
     'evidence 记录库 观察清单',
     'verify 记录库',
-    'history 记录库 [起始位置] [页大小] [外部锚点]'
+    'history 记录库 [起始位置] [页大小] [外部锚点]',
+    'grant-collector 记录库 安全审核员 采集端授权文件',
+    'revoke-collector 记录库 安全审核员 采集端编号 撤回原因',
+    'submit-fragment 记录库 组操作员 已签署片段文件',
+    'fragment-coverage 记录库 方案编号 [阶段]',
+    'my-fragments 记录库 组操作员 [方案编号]',
+    'confirm-stage 记录库 观察员 方案编号 阶段'
   ]
 };
 
@@ -84,6 +90,24 @@ async function handle(api, action, args) {
       if (three !== undefined) cursor.anchor = three;
       return api.history(cursor);
     }
+    case 'grant-collector':
+      arity(args, 2);
+      return api.grantCollector(one, await input(two));
+    case 'revoke-collector':
+      arity(args, 3);
+      return api.revokeCollector(one, two, three);
+    case 'submit-fragment':
+      arity(args, 2);
+      return api.submitFragment(one, await input(two));
+    case 'fragment-coverage':
+      arity(args, 1, 2);
+      return api.fragmentCoverage(one, two);
+    case 'my-fragments':
+      arity(args, 1, 2);
+      return api.myFragments(one, two);
+    case 'confirm-stage':
+      arity(args, 3);
+      return api.confirmStage(one, two, three);
     default:
       must(false, 'arguments', '未知命令');
   }

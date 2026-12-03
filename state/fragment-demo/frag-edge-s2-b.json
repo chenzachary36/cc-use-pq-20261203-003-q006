@@ -1,0 +1,100 @@
+{
+  "id": "frag-edge-s2-b",
+  "plan": "fragment-plan",
+  "step": 2,
+  "stage": "clear-relay",
+  "group": "edge-group",
+  "collector": "edge-collector-b",
+  "submittedAt": "2026-12-03T10:48:54.039Z",
+  "replaces": [],
+  "devices": [
+    {
+      "id": "radio",
+      "active": true,
+      "peers": [
+        "core",
+        "relay"
+      ],
+      "routes": [
+        {
+          "network": "10.40.0.0/16",
+          "via": "core",
+          "metric": 10
+        }
+      ],
+      "rules": [
+        {
+          "id": "vehicle-dispatch-renamed",
+          "source": {
+            "zone": "vehicle"
+          },
+          "destination": {
+            "zone": "operator"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        },
+        {
+          "id": "blocked-portal",
+          "source": {
+            "zone": "public"
+          },
+          "destination": {
+            "zone": "clinic"
+          },
+          "action": "deny",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": false
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "active": false,
+      "peers": [
+        "core",
+        "radio"
+      ],
+      "routes": [
+        {
+          "network": "10.40.0.0/16",
+          "via": "core",
+          "metric": 10
+        },
+        {
+          "network": "10.40.1.0/24",
+          "via": "radio",
+          "metric": 10
+        }
+      ],
+      "rules": [
+        {
+          "id": "relay-link",
+          "source": {
+            "zone": "vehicle"
+          },
+          "destination": {
+            "zone": "operator"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        }
+      ]
+    }
+  ],
+  "signature": "9ecfbcc41136f2ddcaf6ffa21655e7b48a2143842ae35f26cd4a097d3eae080b89beef1c6acc2c81fb3fe20b02b25dfef9757532d9279a65dce310874bf96b08"
+}

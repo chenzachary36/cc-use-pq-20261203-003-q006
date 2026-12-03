@@ -1,0 +1,51 @@
+{
+  "id": "conflict-plan",
+  "base": "5fd9fcc13d05e63414f2a0f748fea923d1693082ee470ecd4eaccd33007dc276",
+  "reason": "核对配置分阶段更新",
+  "stages": [
+    {
+      "id": "core-rule-refresh",
+      "reason": "操作登记",
+      "operations": [
+        {
+          "kind": "replace-rules",
+          "target": "core",
+          "value": [
+            {
+              "id": "vehicle-admitted-v2",
+              "source": {
+                "zone": "vehicle"
+              },
+              "destination": {
+                "zone": "operator"
+              },
+              "action": "allow",
+              "protocol": "tcp",
+              "ports": [
+                443,
+                443
+              ],
+              "track": true
+            },
+            {
+              "id": "clinical-notice",
+              "source": {
+                "zone": "operator"
+              },
+              "destination": {
+                "zone": "clinic"
+              },
+              "action": "allow",
+              "protocol": "tcp",
+              "ports": [
+                443,
+                443
+              ],
+              "track": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

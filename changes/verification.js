@@ -3,6 +3,7 @@ import { digest, must, number } from '../policy/values.js';
 import { inspectPlan } from './plan.js';
 import { ledger } from './history.js';
 import { checkProjections } from './projection.js';
+import { verifyFragments } from './fragments.js';
 import { fetchPlan, workspace } from './store.js';
 
 function indexSnapshot(db, key) {
@@ -104,6 +105,11 @@ export function verifyHistory(db, maxEvents = 10000) {
         archived.add(event.plan);
         active = null;
         break;
+      case 'collector_authorized':
+      case 'collector_revoked':
+      case 'fragment_submitted':
+        // 授权与片段的专项复算在 verifyFragments 中完成。
+        break;
       default:
         issues.push({ sequence: row.sequence, code: 'unknown_event' });
     }
@@ -121,5 +127,6 @@ export function verifyHistory(db, maxEvents = 10000) {
     issues.push({ sequence: tail, plan: name, code: 'unrecorded_plan' });
   }
   issues.push(...checkProjections(db, notes, workspaceState));
+  issues.push(...verifyFragments(db, notes, workspaceState));
   return { passed: issues.length === 0, through: tail, planCount: proposed.size, current, issues };
 }

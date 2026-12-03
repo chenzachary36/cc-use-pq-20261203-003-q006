@@ -21,7 +21,7 @@ function route(raw) {
   return { network: prefix(raw.network), via: id(raw.via), metric: number(raw.metric, 0, 65535) };
 }
 
-function firewall(raw, zones) {
+export function parseDevice(raw, zones) {
   object(raw, ['id', 'active', 'peers', 'routes', 'rules']);
   const peers = array(raw.peers, 24, id);
   must(new Set(peers).size === peers.length, 'duplicate_peer', '相邻节点重复');
@@ -31,6 +31,10 @@ function firewall(raw, zones) {
     id: id(raw.id), active: flag(raw.active), peers: new Set(peers),
     routes, rules: rules(raw.rules, zones)
   };
+}
+
+function firewall(raw, zones) {
+  return parseDevice(raw, zones);
 }
 
 export function topology(raw) {

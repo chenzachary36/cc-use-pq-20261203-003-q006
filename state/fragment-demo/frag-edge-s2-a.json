@@ -1,0 +1,100 @@
+{
+  "id": "frag-edge-s2-a",
+  "plan": "fragment-plan",
+  "step": 2,
+  "stage": "clear-relay",
+  "group": "edge-group",
+  "collector": "edge-collector-a",
+  "submittedAt": "2026-12-03T10:48:53.873Z",
+  "replaces": [],
+  "devices": [
+    {
+      "id": "radio",
+      "active": true,
+      "peers": [
+        "core",
+        "relay"
+      ],
+      "routes": [
+        {
+          "network": "10.40.0.0/16",
+          "via": "core",
+          "metric": 10
+        }
+      ],
+      "rules": [
+        {
+          "id": "vehicle-dispatch-renamed",
+          "source": {
+            "zone": "vehicle"
+          },
+          "destination": {
+            "zone": "operator"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        },
+        {
+          "id": "blocked-portal",
+          "source": {
+            "zone": "public"
+          },
+          "destination": {
+            "zone": "clinic"
+          },
+          "action": "deny",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": false
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "active": false,
+      "peers": [
+        "core",
+        "radio"
+      ],
+      "routes": [
+        {
+          "network": "10.40.0.0/16",
+          "via": "core",
+          "metric": 10
+        },
+        {
+          "network": "10.40.1.0/24",
+          "via": "radio",
+          "metric": 10
+        }
+      ],
+      "rules": [
+        {
+          "id": "relay-link",
+          "source": {
+            "zone": "vehicle"
+          },
+          "destination": {
+            "zone": "operator"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        }
+      ]
+    }
+  ],
+  "signature": "2e01c3df89ce9b60df027dfa5cd0c909e46ec4bbcae5da70c6e456d523cad7e4d08b8cf6c188fa01b7737cb59cee189b7f1f2c8f51b5f5a5dca0a686f3d89e08"
+}

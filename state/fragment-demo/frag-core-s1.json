@@ -1,0 +1,100 @@
+{
+  "id": "frag-core-s1",
+  "plan": "fragment-plan",
+  "step": 1,
+  "stage": "edge-refresh",
+  "group": "core-group",
+  "collector": "core-collector-a",
+  "submittedAt": "2026-12-03T10:48:53.780Z",
+  "replaces": [],
+  "devices": [
+    {
+      "id": "core",
+      "active": true,
+      "peers": [
+        "clinical-edge",
+        "radio",
+        "relay"
+      ],
+      "routes": [
+        {
+          "network": "10.40.1.0/24",
+          "via": "radio",
+          "metric": 10
+        },
+        {
+          "network": "10.40.4.0/24",
+          "via": "clinical-edge",
+          "metric": 10
+        }
+      ],
+      "rules": [
+        {
+          "id": "vehicle-admitted",
+          "source": {
+            "zone": "vehicle"
+          },
+          "destination": {
+            "zone": "operator"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        },
+        {
+          "id": "clinical-notice",
+          "source": {
+            "zone": "operator"
+          },
+          "destination": {
+            "zone": "clinic"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        }
+      ]
+    },
+    {
+      "id": "clinical-edge",
+      "active": true,
+      "peers": [
+        "core"
+      ],
+      "routes": [
+        {
+          "network": "10.40.0.0/16",
+          "via": "core",
+          "metric": 10
+        }
+      ],
+      "rules": [
+        {
+          "id": "clinical-accepted",
+          "source": {
+            "zone": "operator"
+          },
+          "destination": {
+            "zone": "clinic"
+          },
+          "action": "allow",
+          "protocol": "tcp",
+          "ports": [
+            443,
+            443
+          ],
+          "track": true
+        }
+      ]
+    }
+  ],
+  "signature": "86d81e1d38207a86c30d24eec50ee053b5a12a618cabeec70594afc96332053d222577e372a250eabdfcfd9c5e45550c1fedc4751f3ff524e6c8a3eab2355902"
+}

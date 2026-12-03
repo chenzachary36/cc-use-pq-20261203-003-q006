@@ -25,15 +25,56 @@ CREATE TABLE events (
 ) STRICT;
 `;
 
+const fragmentSchema = `
+CREATE TABLE collector_grants (
+  id TEXT PRIMARY KEY,
+  group_id TEXT NOT NULL,
+  document TEXT NOT NULL,
+  status TEXT NOT NULL
+) STRICT;
+CREATE TABLE fragments (
+  id TEXT PRIMARY KEY,
+  plan_id TEXT NOT NULL,
+  step INTEGER NOT NULL,
+  stage_id TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  group_id TEXT NOT NULL,
+  collector_id TEXT NOT NULL,
+  ledger_seq INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  signature TEXT NOT NULL,
+  content_digest TEXT NOT NULL,
+  device_digests TEXT NOT NULL,
+  grant_snapshot TEXT NOT NULL,
+  submitted_at TEXT NOT NULL,
+  status TEXT NOT NULL,
+  replaces TEXT NOT NULL,
+  superseded_by TEXT
+) STRICT;
+CREATE TABLE stage_evidence (
+  plan_id TEXT NOT NULL,
+  step INTEGER NOT NULL,
+  observation_hash TEXT NOT NULL,
+  fragments TEXT NOT NULL,
+  confirmed_by TEXT NOT NULL,
+  confirmed_at TEXT NOT NULL,
+  PRIMARY KEY (plan_id, step)
+) STRICT;
+`;
+
 export function database(file) {
   const sql = new DatabaseSync(file);
   try {
     sql.exec('PRAGMA busy_timeout=4000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; BEGIN IMMEDIATE;');
     const version = sql.prepare('PRAGMA user_version').get().user_version;
-    must(version === 0 || version === 1, 'unsupported_database', '不支持的记录库版本');
+    must(version === 0 || version === 1 || version === 2, 'unsupported_database', '不支持的记录库版本');
     if (version === 0) {
       sql.exec(schema);
       sql.exec('PRAGMA user_version=1');
+    }
+    if (version < 2) {
+      sql.exec(fragmentSchema);
+      sql.exec('PRAGMA user_version=2');
     }
     sql.exec('COMMIT');
   } catch (error) {

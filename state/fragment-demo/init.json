@@ -1,0 +1,310 @@
+{
+  "topology": {
+    "zones": [
+      {
+        "id": "clinic",
+        "network": "10.40.4.0/24",
+        "edge": "clinical-edge"
+      },
+      {
+        "id": "operator",
+        "network": "10.40.3.0/24",
+        "edge": "core"
+      },
+      {
+        "id": "public",
+        "network": "10.40.2.0/24",
+        "edge": "radio"
+      },
+      {
+        "id": "vehicle",
+        "network": "10.40.1.0/24",
+        "edge": "radio"
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "booking",
+        "zone": "public",
+        "address": "10.40.2.9"
+      },
+      {
+        "id": "car-one",
+        "zone": "vehicle",
+        "address": "10.40.1.4"
+      },
+      {
+        "id": "car-two",
+        "zone": "vehicle",
+        "address": "10.40.1.5"
+      },
+      {
+        "id": "dispatch",
+        "zone": "operator",
+        "address": "10.40.3.5"
+      },
+      {
+        "id": "handover",
+        "zone": "clinic",
+        "address": "10.40.4.8"
+      }
+    ],
+    "devices": [
+      {
+        "id": "clinical-edge",
+        "active": true,
+        "peers": [
+          "core"
+        ],
+        "routes": [
+          {
+            "network": "10.40.0.0/16",
+            "via": "core",
+            "metric": 10
+          }
+        ],
+        "rules": [
+          {
+            "id": "clinical-accepted",
+            "source": {
+              "zone": "operator"
+            },
+            "destination": {
+              "zone": "clinic"
+            },
+            "action": "allow",
+            "protocol": "tcp",
+            "ports": [
+              443,
+              443
+            ],
+            "track": true
+          }
+        ]
+      },
+      {
+        "id": "core",
+        "active": true,
+        "peers": [
+          "clinical-edge",
+          "radio",
+          "relay"
+        ],
+        "routes": [
+          {
+            "network": "10.40.1.0/24",
+            "via": "radio",
+            "metric": 10
+          },
+          {
+            "network": "10.40.4.0/24",
+            "via": "clinical-edge",
+            "metric": 10
+          }
+        ],
+        "rules": [
+          {
+            "id": "vehicle-admitted",
+            "source": {
+              "zone": "vehicle"
+            },
+            "destination": {
+              "zone": "operator"
+            },
+            "action": "allow",
+            "protocol": "tcp",
+            "ports": [
+              443,
+              443
+            ],
+            "track": true
+          },
+          {
+            "id": "clinical-notice",
+            "source": {
+              "zone": "operator"
+            },
+            "destination": {
+              "zone": "clinic"
+            },
+            "action": "allow",
+            "protocol": "tcp",
+            "ports": [
+              443,
+              443
+            ],
+            "track": true
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "active": true,
+        "peers": [
+          "core",
+          "relay"
+        ],
+        "routes": [
+          {
+            "network": "10.40.0.0/16",
+            "via": "core",
+            "metric": 10
+          }
+        ],
+        "rules": [
+          {
+            "id": "vehicle-dispatch",
+            "source": {
+              "zone": "vehicle"
+            },
+            "destination": {
+              "zone": "operator"
+            },
+            "action": "allow",
+            "protocol": "tcp",
+            "ports": [
+              443,
+              443
+            ],
+            "track": true
+          },
+          {
+            "id": "blocked-portal",
+            "source": {
+              "zone": "public"
+            },
+            "destination": {
+              "zone": "clinic"
+            },
+            "action": "deny",
+            "protocol": "tcp",
+            "ports": [
+              443,
+              443
+            ],
+            "track": false
+          }
+        ]
+      },
+      {
+        "id": "relay",
+        "active": true,
+        "peers": [
+          "core",
+          "radio"
+        ],
+        "routes": [
+          {
+            "network": "10.40.0.0/16",
+            "via": "core",
+            "metric": 10
+          },
+          {
+            "network": "10.40.1.0/24",
+            "via": "radio",
+            "metric": 10
+          }
+        ],
+        "rules": [
+          {
+            "id": "relay-link",
+            "source": {
+              "zone": "vehicle"
+            },
+            "destination": {
+              "zone": "operator"
+            },
+            "action": "allow",
+            "protocol": "tcp",
+            "ports": [
+              443,
+              443
+            ],
+            "track": true
+          }
+        ]
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "id": "vehicle-to-dispatch",
+      "source": {
+        "zone": "vehicle"
+      },
+      "destination": {
+        "endpoint": "dispatch"
+      },
+      "protocol": "tcp",
+      "port": 443,
+      "kind": "required",
+      "reason": "车载终端应能连到调度入口"
+    },
+    {
+      "id": "dispatch-to-clinic",
+      "source": {
+        "endpoint": "dispatch"
+      },
+      "destination": {
+        "endpoint": "handover"
+      },
+      "protocol": "tcp",
+      "port": 443,
+      "kind": "required",
+      "reason": "调度应能联系接收站"
+    },
+    {
+      "id": "public-separated",
+      "source": {
+        "endpoint": "booking"
+      },
+      "destination": {
+        "zone": "clinic"
+      },
+      "protocol": "tcp",
+      "port": 443,
+      "kind": "isolated",
+      "reason": "预约入口与交接网段隔离"
+    }
+  ],
+  "operators": [
+    {
+      "id": "net-operator",
+      "role": "network"
+    },
+    {
+      "id": "security-reviewer",
+      "role": "safety"
+    },
+    {
+      "id": "field-observer",
+      "role": "observer"
+    },
+    {
+      "id": "edge-team",
+      "role": "group",
+      "group": "edge-group"
+    },
+    {
+      "id": "core-team",
+      "role": "group",
+      "group": "core-group"
+    }
+  ],
+  "groups": [
+    {
+      "id": "edge-group",
+      "devices": [
+        "radio",
+        "relay"
+      ]
+    },
+    {
+      "id": "core-group",
+      "devices": [
+        "core",
+        "clinical-edge"
+      ]
+    }
+  ]
+}
